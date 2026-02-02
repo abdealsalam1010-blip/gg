@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متتبع الأهداف - Goal Tracker Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        /* الوضع الداكن (افتراضي) */
+        [data-theme="dark"] {
+            --bg-start: #0f172a;
+            --bg-mid: #1e293b;
+            --bg-end: #334155;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --input-bg: #0f172a;
+            --input-border: #334155;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        /* الوضع الفاتح */
+        [data-theme="light"] {
+            --bg-start: #fef3c7;
+            --bg-mid: #fcd34d;
+            --bg-end: #f59e0b;
+            --card-bg: #ffffff;
+            --card-border: #e5e7eb;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --input-bg: #f8fafc;
+            --input-border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 50%, var(--bg-end) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            transition: all 0.5s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(6, 182, 212, 0.12) 0%, transparent 50%);
+            animation: bgPulse 15s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        [data-theme="light"] .particle {
+            background: rgba(59, 130, 246, 0.25);
+        }
+
+        [data-theme="dark"] .particle {
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .particle:nth-child(1) {
+            width: 100px;
+            height: 100px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 25s;
+        }
+
+        .particle:nth-child(2) {
+            width: 70px;
+            height: 70px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+            animation-duration: 20s;
+        }
+
+        .particle:nth-child(3) {
+            width: 120px;
+            height: 120px;
+            top: 80%;
+            left: 20%;
+            animation-delay: 4s;
+            animation-duration: 30s;
+        }
+
+        .particle:nth-child(4) {
+            width: 80px;
+            height: 80px;
+            top: 30%;
+            left: 70%;
+            animation-delay: 1s;
+            animation-duration: 22s;
+        }
+
+        .particle:nth-child(5) {
+            width: 110px;
+            height: 110px;
+            top: 50%;
+            left: 50%;
+            animation-delay: 3s;
+            animation-duration: 28s;
+        }
+
+        .particle:nth-child(6) {
+            width: 90px;
+            height: 90px;
+            top: 20%;
+            left: 40%;
+            animation-delay: 5s;
+            animation-duration: 24s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0) scale(1);
+                opacity: 0.4;
+            }
+            25% {
+                transform: translateY(-120px) translateX(80px) scale(1.3);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-60px) translateX(-80px) scale(0.7);
+                opacity: 0.3;
+            }
+            75% {
+                transform: translateY(-180px) translateX(120px) scale(1.2);
+                opacity: 0.5;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px var(--shadow);
+            animation: slideDown 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            transition: all 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .current-date {
+            font-size: 1.1em;
+            color: var(--text-primary);
+            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(6, 182, 212, 0.15));
+            border-radius: 15px;
+        }
+
+        .theme-toggle {
+            width: 60px;
+            height: 32px;
+            background: var(--input-bg);
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--input-border);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-toggle::before {
+            content: '🌙';
+            position: absolute;
+            top: 50%;
+            left: 4px;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        [data-theme="light"] .theme-toggle::before {
+            content: '☀️';
+            left: calc(100% - 28px);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 60px var(--shadow);
+            animation: fadeInUp 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid var(--card-border);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--card-border);
+        }
+
+        .card-title {
+            font-size: 1.8em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .goal-section {
+            grid-column: 1 / -1;
+        }
+
+        .goal-input-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper label {
+            display: block;
+            font-size: 0.9em;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid var(--input-border);
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            transform: scale(1.02);
+        }
+
+        [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+
+        .countdown-display {
+            display: none;
+            margin-top: 25px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(6, 182, 212, 0.1));
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+        }
+
+        .countdown-display.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .countdown-title {
+            font-size: 1.3em;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .countdown-item {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px var(--shadow);
+            border: 1px solid var(--card-border);
+        }
+
+        .countdown-number {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .countdown-label {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: var(--input-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--input-border);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 15px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-primary);
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .tasks-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .tasks-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .tasks-list::-webkit-scrollbar-track {
+            background: var(--input-bg);
+            border-radius: 10px;
+        }
+
+        .tasks-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .task-item {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 3px 15px var(--shadow);
+            transition: all 0.3s ease;
+            animation: taskSlideIn 0.4s ease-out;
+            border: 1px solid var(--card-border);
+            border-right-width: 4px;
+            border-right-color: var(--primary);
+        }
+
+        @keyframes taskSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .task-item:hover {
+            transform: translateX(-5px);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            border-right-color: var(--success);
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .checkbox {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .checkbox:hover {
+            transform: scale(1.15);
+        }
+
+        .task-item.completed .checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .task-item.completed .checkbox::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .delete-task-btn {
+            padding: 8px 15px;
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .delete-task-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .completion-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(6, 182, 212, 0.15));
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid var(--card-border);
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .circular-progress {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+        }
+
+        .circular-progress svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-circle-bg {
+            fill: none;
+            stroke: var(--input-bg);
+            stroke-width: 15;
+        }
+
+        .progress-circle {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 15;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .motivation-message {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.15));
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            color: var(--text-primary);
+            font-weight: 500;
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-200px);
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: transform 0.4s ease;
+            font-weight: 600;
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .goal-input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .countdown-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .completion-stats {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🎯 متتبع الأهداف</h1>
+                <div class="header-right">
+                    <div class="current-date" id="currentDate"></div>
+                    <div class="theme-toggle" id="themeToggle"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <div class="card goal-section">
+                <div class="card-header">
+                    <h2 class="card-title">🎓 هدفك الرئيسي</h2>
+                </div>
+
+                <div class="goal-input-group">
+                    <div class="input-wrapper">
+                        <label>ما الذي تريد تعلمه؟</label>
+                        <input type="text" id="goalInput" placeholder="مثال: تعلم البرمجة...">
+                    </div>
+                    <div class="input-wrapper">
+                        <label>المدة بالأيام</label>
+                        <input type="number" id="durationInput" min="1" placeholder="30">
+                    </div>
+                    <div class="input-wrapper">
+                        <label>تاريخ البداية</label>
+                        <input type="date" id="startDateInput">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="startGoalBtn" style="width: 100%;">
+                    ابدأ الهدف 🚀
+                </button>
+
+                <div class="countdown-display" id="countdownDisplay">
+                    <h3 class="countdown-title" id="goalTitle"></h3>
+                    <div class="countdown-grid">
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="days">0</span>
+                            <span class="countdown-label">أيام</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="hours">0</span>
+                            <span class="countdown-label">ساعات</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="minutes">0</span>
+                            <span class="countdown-label">دقائق</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="seconds">0</span>
+                            <span class="countdown-label">ثواني</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="timeProgressBar"></div>
+                        <div class="progress-text" id="timeProgressText">0%</div>
+                    </div>
+
+                    <button class="btn btn-danger" id="resetGoalBtn" style="width: 100%; margin-top: 15px;">
+                        إعادة تعيين ⟳
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">✅ المهام اليومية</h2>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="taskInput" placeholder="أضف مهمة يومية...">
+                    <button class="btn btn-success" id="addTaskBtn">إضافة +</button>
+                </div>
+
+                <div class="tasks-list" id="tasksList"></div>
+
+                <div class="completion-stats">
+                    <div class="stat-box">
+                        <span class="stat-number" id="totalTasksCount">0</span>
+                        <span class="stat-label">إجمالي</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="completedTasksCount">0</span>
+                        <span class="stat-label">مكتملة</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="pendingTasksCount">0</span>
+                        <span class="stat-label">متبقية</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📊 نسبة الإنجاز</h2>
+                </div>
+
+                <div class="circular-progress">
+                    <svg width="200" height="200">
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-circle-bg" cx="100" cy="100" r="90"></circle>
+                        <circle class="progress-circle" id="progressCircle" cx="100" cy="100" r="90"></circle>
+                    </svg>
+                    <div class="progress-circle-text" id="progressPercentage">0%</div>
+                </div>
+
+                <div class="motivation-message" id="motivationMessage">
+                    ابدأ بإضافة مهامك اليومية! 💪
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تحميل البيانات المحفوظة
+        let goalData = JSON.parse(localStorage.getItem('goalTrackerGoal')) || null;
+        let dailyTasks = JSON.parse(localStorage.getItem('goalTrackerTasks')) || [];
+        let currentTheme = localStorage.getItem('goalTrackerTheme') || 'dark';
+        let countdownInterval = null;
+
+        // تطبيق الثيم المحفوظ
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        // العناصر
+        const elements = {
+            currentDate: document.getElementById('currentDate'),
+            themeToggle: document.getElementById('themeToggle'),
+            goalInput: document.getElementById('goalInput'),
+            durationInput: document.getElementById('durationInput'),
+            startDateInput: document.getElementById('startDateInput'),
+            startGoalBtn: document.getElementById('startGoalBtn'),
+            resetGoalBtn: document.getElementById('resetGoalBtn'),
+            countdownDisplay: document.getElementById('countdownDisplay'),
+            goalTitle: document.getElementById('goalTitle'),
+            taskInput: document.getElementById('taskInput'),
+            addTaskBtn: document.getElementById('addTaskBtn'),
+            tasksList: document.getElementById('tasksList'),
+            notification: document.getElementById('notification')
+        };
+
+        // تحديث التاريخ
+        function updateDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            elements.currentDate.innerHTML = `📅 ${now.toLocaleDateString('ar-SA', options)}`;
+        }
+
+        // تبديل الثيم
+        elements.themeToggle.addEventListener('click', () => {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('goalTrackerTheme', currentTheme);
+        });
+
+        // تعيين تاريخ اليوم
+        elements.startDateInput.value = new Date().toISOString().split('T')[0];
+
+        // بدء الهدف
+        elements.startGoalBtn.addEventListener('click', () => {
+            const goal = elements.goalInput.value.trim();
+            const duration = parseInt(elements.durationInput.value);
+            const startDate = new Date(elements.startDateInput.value);
+
+            if (!goal || !duration || !elements.startDateInput.value) {
+                showNotification('❌ يرجى ملء جميع الحقول');
+                return;
+            }
+
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + duration);
+
+            goalData = {
+                goal,
+                duration,
+                startDate: startDate.toISOString(),
+                endDate: endDate.toISOString()
+            };
+
+            localStorage.setItem('goalTrackerGoal', JSON.stringify(goalData));
+            showNotification('✅ تم بدء الهدف بنجاح!');
+            initGoal();
+        });
+
+        // إعادة تعيين
+        elements.resetGoalBtn.addEventListener('click', () => {
+            if (confirm('هل تريد إعادة تعيين الهدف؟')) {
+                goalData = null;
+                localStorage.removeItem('goalTrackerGoal');
+                clearInterval(countdownInterval);
+                elements.countdownDisplay.classList.remove('active');
+                elements.goalInput.value = '';
+                elements.durationInput.value = '';
+                showNotification('🔄 تم إعادة التعيين');
+            }
+        });
+
+        // تهيئة الهدف
+        function initGoal() {
+            if (!goalData) return;
+
+            elements.goalTitle.textContent = `🎯 ${goalData.goal}`;
+            elements.countdownDisplay.classList.add('active');
+            updateCountdown();
+            countdownInterval = setInterval(updateCountdown, 1000);
+        }
+
+        // تحديث العداد
+        function updateCountdown() {
+            if (!goalData) return;
+
+            const now = new Date();
+            const end = new Date(goalData.endDate);
+            const start = new Date(goalData.startDate);
+            const totalTime = end - start;
+            const remainingTime = end - now;
+
+            if (remainingTime <= 0) {
+                clearInterval(countdownInterval);
+                showNotification('🎉 انتهت المدة!');
+                return;
+            }
+
+            const days = Math.floor(remainingTime / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((remainingTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((remainingTime % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+
+            const progress = ((totalTime - remainingTime) / totalTime) * 100;
+            document.getElementById('timeProgressBar').style.width = `${progress}%`;
+            document.getElementById('timeProgressText').textContent = `${Math.round(progress)}%`;
+        }
+
+        // إضافة مهمة
+        elements.addTaskBtn.addEventListener('click', addTask);
+        elements.taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        function addTask() {
+            const text = elements.taskInput.value.trim();
+            if (!text) return;
+
+            dailyTasks.push({
+                id: Date.now(),
+                text,
+                completed: false
+            });
+
+            saveTasks();
+            elements.taskInput.value = '';
+            renderTasks();
+            showNotification('✅ تمت الإضافة');
+        }
+
+        // عرض المهام
+        function renderTasks() {
+            if (dailyTasks.length === 0) {
+                elements.tasksList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <div>لا توجد مهام</div>
+                    </div>
+                `;
+            } else {
+                elements.tasksList.innerHTML = dailyTasks.map(task => `
+                    <div class="task-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                        <div class="checkbox" onclick="toggleTask(${task.id})"></div>
+                        <span class="task-text">${task.text}</span>
+                        <button class="delete-task-btn" onclick="deleteTask(${task.id})">حذف</button>
+                    </div>
+                `).join('');
+            }
+
+            updateStats();
+        }
+
+        // تبديل المهمة
+        function toggleTask(id) {
+            const task = dailyTasks.find(t => t.id === id);
+            task.completed = !task.completed;
+            saveTasks();
+            renderTasks();
+            if (task.completed) {
+                showNotification('🎉 مهمة مكتملة!');
+            }
+        }
+
+        // حذف مهمة
+        function deleteTask(id) {
+            dailyTasks = dailyTasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            const total = dailyTasks.length;
+            const completed = dailyTasks.filter(t => t.completed).length;
+            const pending = total - completed;
+
+            document.getElementById('totalTasksCount').textContent = total;
+            document.getElementById('completedTasksCount').textContent = completed;
+            document.getElementById('pendingTasksCount').textContent = pending;
+
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            updateProgressCircle(percentage);
+            updateMotivation(percentage);
+        }
+
+        // دائرة التقدم
+        function updateProgressCircle(percentage) {
+            const circle = document.getElementById('progressCircle');
+            const radius = 90;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (percentage / 100) * circumference;
+
+            circle.style.strokeDasharray = circumference;
+            circle.style.strokeDashoffset = offset;
+            document.getElementById('progressPercentage').textContent = `${percentage}%`;
+        }
+
+        // رسائل تحفيزية
+        function updateMotivation(percentage) {
+            const messages = {
+                0: 'ابدأ بإضافة مهامك! 💪',
+                25: 'بداية رائعة! 🌟',
+                50: 'في المنتصف! 🔥',
+                75: 'ممتاز! 🎯',
+                100: 'مبروك! 🎉🏆'
+            };
+
+            let message = messages[0];
+            if (percentage >= 75) message = messages[100];
+            else if (percentage >= 50) message = messages[75];
+            else if (percentage >= 25) message = messages[50];
+            else if (percentage > 0) message = messages[25];
+
+            document.getElementById('motivationMessage').textContent = message;
+        }
+
+        // حفظ المهام
+        function saveTasks() {
+            localStorage.setItem('goalTrackerTasks', JSON.stringify(dailyTasks));
+        }
+
+        // إشعار
+        function showNotification(msg) {
+            elements.notification.textContent = msg;
+            elements.notification.classList.add('show');
+            setTimeout(() => {
+                elements.notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // التهيئة
+        updateDate();
+        setInterval(updateDate, 60000);
+        if (goalData) initGoal();
+        renderTasks();
+    </script>
+</body>
+</html>
